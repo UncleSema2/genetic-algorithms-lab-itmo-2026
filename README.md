@@ -1,6 +1,6 @@
 # Лабораторная работа № 1. Эволюционные алгоритмы для CVRP
 
-[Итоговый отчёт](experiments/report.pdf) · [Реализации алгоритмов](CVRP/algorithms.py) · [Задание](report/Assignment_26_27.tex)
+[Итоговый отчёт](experiments/report.pdf) · [Реализации алгоритмов](CVRP/cvrp_solver.py) · [Задание](report/Assignment_26_27.tex)
 
 В активированном окружении Python выполните из корня репозитория следующие команды,
 чтобы собрать PDF с таблицами и графиками по [итогам запусков](experiments/results.jsonl.gz). Нужны

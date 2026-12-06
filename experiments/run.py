@@ -7,7 +7,8 @@ import random
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from CVRP.algorithms import (
+from CVRP.baseline import GreedyInitializedEA, OnePlusOneEA
+from CVRP.cvrp_solver import (
     BlackBoxEA,
     EdgeEDA,
     FixedMutationEA,
@@ -18,7 +19,6 @@ from CVRP.algorithms import (
     SimulatedAnnealing,
     SmallFixedMutationEA,
 )
-from CVRP.baseline import GreedyInitializedEA, OnePlusOneEA
 from CVRP.problem import available_instances, load_instance
 
 ALGORITHMS = (

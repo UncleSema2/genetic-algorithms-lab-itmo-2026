@@ -8,7 +8,7 @@ import shutil
 import subprocess
 from collections import defaultdict
 from pathlib import Path
-from statistics import mean, median, stdev
+from statistics import mean, median
 from tempfile import TemporaryDirectory
 
 import matplotlib.pyplot as plt
@@ -120,19 +120,6 @@ def write_tables(work, names, rows):
                 )
             print(table_row(name, *cells), file=stream)
         print(r"\bottomrule", file=stream)
-    with (work / "means.tex").open("w", encoding="utf-8") as stream:
-        for name in names:
-            for cls in ALGORITHMS:
-                alg = cls.__name__
-                values = scores[name, alg].values()
-                spread = stdev(values)
-                print(
-                    table_row(
-                        name, alg, tex_number(mean(values), 1), tex_number(spread, 1)
-                    ),
-                    file=stream,
-                )
-        print(r"\bottomrule", file=stream)
 
 
 def write_figures(work, names, rows):
@@ -159,28 +146,6 @@ def write_figures(work, names, rows):
     fig.savefig(work / "adaptation.pdf")
     plt.close(fig)
 
-    with (work / "qd.tex").open("w", encoding="utf-8") as stream:
-        for name in names:
-            keys = [
-                sorted(map(int, samples[name, s, "RouteCountQD"]["archive"]))
-                for s in SEEDS
-            ]
-            sizes = [len(k) for k in keys]
-            best = min(
-                samples[name, seed, "RouteCountQD"]["archive"].items(),
-                key=lambda item: item[1],
-            )
-            print(
-                table_row(
-                    name,
-                    sizes[0],
-                    tex_number(median(sizes), 1),
-                    f"{min(sizes)}--{max(sizes)}",
-                    best[0],
-                ),
-                file=stream,
-            )
-        print(r"\bottomrule", file=stream)
     fig, axes = plt.subplots(5, 2, figsize=(7, 7.7), layout="constrained")
     for name, ax in zip(names, axes.flat, strict=True):
         archive = samples[name, seed, "RouteCountQD"]["archive"]
