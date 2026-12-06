@@ -1,0 +1,7 @@
+*.py text eol=lf
+*.cpp text eol=lf
+*.xml text eol=lf
+*.tex text eol=lf
+examples/baseline.ipynb whitespace=cr-at-eol
+*.gz binary
+*.pdf binary

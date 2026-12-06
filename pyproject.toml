@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77", "wheel", "pybind11>=3.0"]
+requires = ["setuptools==84.2.1", "wheel==0.48.0", "pybind11==3.1.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -18,7 +18,10 @@ notebook = ["notebook>=7", "ipykernel>=6", "scipy>=1.11"]
 include-package-data = false
 
 [tool.setuptools.packages.find]
-include = ["CVRP", "CVRP.*"]
+include = ["CVRP", "CVRP.*", "experiments", "experiments.history", "report"]
 
 [tool.setuptools.package-data]
 CVRP = ["dataset/*.xml", "dataset/*.pdf", "cpp/*.cpp"]
+experiments = ["README.md", "protocol.md", "*.jsonl.gz", "report.pdf"]
+"experiments.history" = ["*.jsonl.gz", "report.pdf", "schema2.zip"]
+report = ["report.tex", "bibliography.bib"]

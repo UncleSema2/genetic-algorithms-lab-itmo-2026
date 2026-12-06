@@ -1,12 +1,7 @@
-"""Solver implementation for laboratory work 1."""
+"""Default laboratory solver: the distance-guided gray-box EA."""
 
-from __future__ import annotations
-
-import random
-
-from .optimization import BudgetedObjective, Optimizer
+from .algorithms import GrayBoxEA
 
 
-class CVRPSolver(Optimizer):
-    def _optimize(self, objective: BudgetedObjective, rng: random.Random) -> None:
-        raise NotImplementedError("Implement CVRPSolver._optimize")
+class CVRPSolver(GrayBoxEA):
+    """A budgeted CVRP solver using distance-guided mutations."""

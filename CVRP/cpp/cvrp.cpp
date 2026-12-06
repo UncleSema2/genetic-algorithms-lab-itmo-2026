@@ -83,7 +83,25 @@ public:
     }
 
     double dynamic_programming_fitness(py::handle permutation) const {
+        return optimal_split(checked_permutation(permutation), nullptr);
+    }
+
+    std::vector<std::vector<int>> routes(py::handle permutation) const {
         const auto p = checked_permutation(permutation);
+        std::vector<int> previous(static_cast<std::size_t>(n) + 1);
+        if (!std::isfinite(optimal_split(p, &previous)))
+            throw py::value_error("Route cost must be finite");
+        std::vector<std::vector<int>> routes;
+        for (int end = n; end; end = previous[end])
+            routes.emplace_back(p.begin() + previous[end], p.begin() + end);
+        std::reverse(routes.begin(), routes.end());
+        return routes;
+    }
+
+private:
+    py::object integral_type;
+
+    double optimal_split(const std::vector<int>& p, std::vector<int>* previous) const {
         std::vector<double> dp(static_cast<std::size_t>(n) + 1, std::numeric_limits<double>::infinity());
         dp[0] = 0.0;
         for (int end = 0; end < n; ++end) {
@@ -94,16 +112,18 @@ public:
                 if (load > capacity)
                     break;
                 const double route = depot_dist[p[start]] + chain + depot_dist[p[end]];
-                dp[end + 1] = std::min(dp[end + 1], dp[start] + route);
+                const double candidate = dp[start] + route;
+                if (candidate < dp[end + 1]) {
+                    dp[end + 1] = candidate;
+                    if (previous != nullptr)
+                        (*previous)[end + 1] = start;
+                }
                 if (start > 0)
                     chain += dist[p[start - 1]][p[start]];
             }
         }
         return dp[n];
     }
-
-private:
-    py::object integral_type;
 
     std::vector<int> checked_permutation(py::handle permutation) const {
         if (!PySequence_Check(permutation.ptr()))
@@ -146,6 +166,7 @@ PYBIND11_MODULE(_cvrp_cpp, module) {
         .def(py::init<py::handle, py::handle, py::handle, py::handle>(),
              py::arg("depot_dist"), py::arg("dist"), py::arg("node_q"), py::arg("capacity"))
         .def("dynamic_programming_fitness", &CVRP::dynamic_programming_fitness, py::arg("permutation"))
+        .def("routes", &CVRP::routes, py::arg("permutation"))
         .def_readonly("depot_dist", &CVRP::depot_dist)
         .def_readonly("dist", &CVRP::dist)
         .def_readonly("node_q", &CVRP::node_q)
