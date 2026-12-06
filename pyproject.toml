@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77", "wheel", "pybind11>=3.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "CVRP"
+version = "0.3.0"
+description = "CVRP laboratory: DP split fitness and budgeted evolutionary optimization"
+requires-python = ">=3.10"
+authors = [{name = "Kirill Antonov"}, {name = "Maxim Buzdalov"}]
+readme = "README.md"
+dependencies = ["numpy>=1.26", "matplotlib>=3.8"]
+
+[project.optional-dependencies]
+notebook = ["notebook>=7", "ipykernel>=6", "scipy>=1.11"]
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+include = ["CVRP", "CVRP.*"]
+
+[tool.setuptools.package-data]
+CVRP = ["dataset/*.xml", "dataset/*.pdf", "cpp/*.cpp"]
