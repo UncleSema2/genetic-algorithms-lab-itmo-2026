@@ -90,7 +90,6 @@ class MutationEA(Optimizer):
     theta_max = 8.0
     target_success = 0.2
     window = 50
-    minimum_moves = 1
 
     @classmethod
     def update_theta(cls, theta, successes):
@@ -102,13 +101,9 @@ class MutationEA(Optimizer):
         parent = shuffled(self.instance.n, rng)
         cost = objective.evaluate(parent)
         theta, successes, count = self.initial_theta, 0, 0
-        self.trace = [(objective.evaluations, theta, objective.best_cost, 0)]
-        self.floor_attempts = self.floor_zero_moves = 0
+        self.trace = [(objective.evaluations, theta, objective.best_cost)]
         while objective.remaining:
-            moves = self.minimum_moves + poisson(theta, rng)
-            if theta == self.theta_min:
-                self.floor_attempts += 1
-                self.floor_zero_moves += moves == 0
+            moves = 1 + poisson(theta, rng)
             child = mutate(parent, rng, moves)
             value = objective.evaluate(child)
             successes += value < cost
@@ -117,14 +112,10 @@ class MutationEA(Optimizer):
                 parent, cost = child, value
             if count == self.window:
                 theta = self.update_theta(theta, successes)
-                self.trace.append(
-                    (objective.evaluations, theta, objective.best_cost, successes)
-                )
+                self.trace.append((objective.evaluations, theta, objective.best_cost))
                 successes, count = 0, 0
         if count:
-            self.trace.append(
-                (objective.evaluations, theta, objective.best_cost, successes)
-            )
+            self.trace.append((objective.evaluations, theta, objective.best_cost))
 
 
 class FixedMutationEA(MutationEA):
@@ -198,7 +189,7 @@ class RouteCountQD(Optimizer):
 
         def insert(p):
             value = objective.evaluate(p)
-            routes = len(self.instance.routes(p, backend=self.backend))
+            routes = len(self.instance.routes(p))
             if routes not in self.archive or value < self.archive[routes][0]:
                 self.archive[routes] = (value, p)
 

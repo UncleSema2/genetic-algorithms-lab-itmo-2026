@@ -3,7 +3,6 @@
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from functools import cached_property
 from importlib import resources
 from math import isfinite, sqrt
 from numbers import Integral, Real
@@ -193,29 +192,8 @@ class ProblemInstance:
         cost, _ = self._optimal_split(p)
         return cost
 
-    @cached_property
-    def _native(self):
-        try:
-            from ._cvrp_cpp import CVRP
-        except ImportError as error:
-            raise ImportError(
-                "The C++ fitness extension is unavailable. Build the project or select backend='python'."
-            ) from error
-        return CVRP(self.depot_dist, self.dist, self.node_q, self.capacity)
-
-    def __getstate__(self):
-        state = self.__dict__.copy()
-        state.pop("_native", None)
-        return state
-
-    def routes(
-        self, permutation: Sequence[int], *, backend="python"
-    ) -> list[list[int]]:
+    def routes(self, permutation: Sequence[int]) -> list[list[int]]:
         """Decode an optimal capacity-feasible contiguous DP split."""
-        if backend == "cpp":
-            return self._native.routes(permutation)
-        if backend != "python":
-            raise ValueError("backend must be 'cpp' or 'python'")
         p = _permutation(permutation, self.n)
         cost, previous = self._optimal_split(p)
         if not isfinite(cost):
@@ -250,13 +228,6 @@ def load_instance(name_or_path) -> ProblemInstance:
     name = str(name_or_path)
     if "/" in name or "\\" in name:
         raise FileNotFoundError(path)
-    return load_bundled_instance(name)
-
-
-def load_bundled_instance(name: str) -> ProblemInstance:
-    """Load an instance exclusively from the installed benchmark dataset."""
-    if Path(name).name != name or name in (".", ".."):
-        raise FileNotFoundError(f"Unknown CVRP instance: {name}")
     filename = name if name.endswith(".xml") else name + ".xml"
     source = resources.files("CVRP").joinpath("dataset").joinpath(filename)
     if not source.is_file():
@@ -273,4 +244,13 @@ def make_fitness(
         return instance.dynamic_programming_fitness
     if backend != "cpp":
         raise ValueError("backend must be 'cpp' or 'python'")
-    return instance._native.dynamic_programming_fitness
+    try:
+        from ._cvrp_cpp import CVRP
+    except ImportError as error:
+        raise ImportError(
+            "The C++ fitness extension is unavailable. Build the project or select backend='python'."
+        ) from error
+    native = CVRP(
+        instance.depot_dist, instance.dist, instance.node_q, instance.capacity
+    )
+    return native.dynamic_programming_fitness
